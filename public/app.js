@@ -119,8 +119,7 @@ function renderChrome() {
   $("title").textContent = puzzle.id;
   const status = $("status");
   status.className = `status ${state.statusKind}`;
-  const left = puzzle.steps.slice(state.cursor).filter((item) => item.actor === "user").length;
-  status.textContent = done ? "Solved" : state.status || `${left} to find`;
+  status.textContent = done ? "Solved" : state.status;
   $("hint").disabled = done;
   $("retry").disabled = state.cursor === 0;
 }

@@ -10,7 +10,7 @@ docker compose up --build
 
 Open `http://localhost:8080`.
 
-The side that erred on the first move, when that move is marked blunder, mistake, or inaccuracy, is played automatically. You play the other side and must match the line. Otherwise you play the side to move.
+The first move in the line is played automatically as the opponent's move. You play the other side and must match the rest of the line.
 
 ## Self-host stack
 

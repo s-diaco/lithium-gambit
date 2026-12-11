@@ -28,18 +28,22 @@ PGN:
 \`\`\`
 `;
 
-test("the side to move finds the line when the note has no comments", () => {
+test("the first move is the opponent's already-played move", () => {
   const card = parseCard(whiteCard, "puzzle 7.md");
   assert.equal(card.id, "7");
-  assert.equal(card.userColor, "w");
-  assert.equal(card.userMoves, 3);
-  assert.equal(card.steps[0].actor, "user");
+  assert.equal(card.userColor, "b");
+  assert.equal(card.userMoves, 2);
+  assert.deepEqual(
+    card.steps.map((step) => step.actor),
+    ["opp", "user", "opp", "user", "opp"],
+  );
   assert.equal(card.steps[0].san, "Qh5");
+  assert.equal(card.steps[1].san, "Nc6");
   assert.equal(card.steps.at(-1).san, "Qxf7#");
   assert.equal(JSON.stringify(card).includes("http"), false);
 });
 
-test("a mistaken first move is played for the other side", () => {
+test("comments do not change who plays first", () => {
   const card = parseCard(replyCard, "chess puzzle 42.md");
   assert.equal(card.userColor, "b");
   assert.deepEqual(

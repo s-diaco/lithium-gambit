@@ -49,14 +49,6 @@ function tokensOf(movetext) {
     );
 }
 
-function firstComment(movetext) {
-  const text = stripParens(movetext).replace(/\s+/g, " ");
-  const match = text.match(
-    /(?:O-O-O|O-O|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?)\s*\{([^}]*)\}/,
-  );
-  return match ? match[1] : "";
-}
-
 function pgnBlock(markdown) {
   const fences = [...markdown.matchAll(/```[^\n]*\n([\s\S]*?)```/g)].map((match) => match[1].trim());
   const fenced = fences.find((body) => /\[FEN\s+"/.test(body));
@@ -116,8 +108,8 @@ export function parseCard(markdown, filename) {
     });
   }
 
-  const setupError = /\b(blunder|mistake|inaccuracy)\b/i.test(firstComment(movetext));
-  const userColor = setupError ? (steps[0].color === "w" ? "b" : "w") : steps[0].color;
+  // First move in the line is the opponent's already-played move.
+  const userColor = steps[0].color === "w" ? "b" : "w";
 
   for (const step of steps) {
     step.actor = step.color === userColor ? "user" : "opp";
