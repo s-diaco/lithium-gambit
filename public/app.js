@@ -1,5 +1,3 @@
-const GLYPH = { k: "♔♚", q: "♕♛", r: "♖♜", b: "♗♝", n: "♘♞", p: "♙♟" };
-
 const $ = (id) => document.getElementById(id);
 const themeKey = "lithium-gambit-theme";
 
@@ -23,9 +21,8 @@ const state = {
 };
 
 function pieceMarkup(ch) {
-  const type = ch.toLowerCase();
-  const color = ch === type ? "b" : "w";
-  return `<span class="piece ${color}" aria-hidden="true">${GLYPH[type][1]}</span>`;
+  const color = ch === ch.toLowerCase() ? "b" : "w";
+  return `<span class="piece" style="background-image:url(/pieces/cburnett/${color}${ch.toUpperCase()}.svg)" aria-hidden="true"></span>`;
 }
 
 function fenPieces(fen) {
