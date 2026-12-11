@@ -182,9 +182,10 @@ h1, p, ol { margin: 0; }
   font-family: "Arial Unicode MS", "Arial Unicode", sans-serif;
   font-size: 80cqi;
   line-height: 1;
-  color: #1a2140;
 }
-:root[data-theme="dark"] .piece { color: #101626; }
+.piece.w { color: #fbfcff; }
+.piece.b { color: #1a2140; }
+:root[data-theme="dark"] .piece.b { color: #101626; }
 .drag-piece {
   position: fixed;
   width: 64px;

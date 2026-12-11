@@ -25,7 +25,7 @@ const state = {
 function pieceMarkup(ch) {
   const type = ch.toLowerCase();
   const color = ch === type ? "b" : "w";
-  return `<span class="piece ${color}" aria-hidden="true">${GLYPH[type][color === "w" ? 0 : 1]}</span>`;
+  return `<span class="piece ${color}" aria-hidden="true">${GLYPH[type][1]}</span>`;
 }
 
 function fenPieces(fen) {
