@@ -18,6 +18,6 @@ The side that erred on the first move, when that move is marked blunder, mistake
 
 - `LITHIUM_HOST` — public name, default `lithium.opencloud.test`
 - `LITHIUM_SRC` — `/Users/diaco/python/repos/github.com/s-diaco/lithium-gambit`
-- `LITHIUM_CARDS_DIR` — host directory of the notes, mounted read-only
+- `LITHIUM_CARDS_DIR` — host directory of the notes. Reviews are written back into each note's `<!--SR:...-->` line.
 
 Append `:lithium/lithium.yml` to `COMPOSE_FILE` and recreate the stack. Point DNS for `LITHIUM_HOST` at the server before expecting a certificate.

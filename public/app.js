@@ -8,7 +8,6 @@ const PATHS = {
 };
 
 const $ = (id) => document.getElementById(id);
-const storeKey = "lithium-gambit-solved";
 const themeKey = "lithium-gambit-theme";
 
 const state = {
@@ -16,6 +15,10 @@ const state = {
   filter: "open",
   query: "",
   puzzle: null,
+  base: null,
+  review: null,
+  reviewTicket: 0,
+  missed: false,
   cursor: 0,
   selected: null,
   last: null,
@@ -25,20 +28,6 @@ const state = {
   promo: null,
   drag: null,
 };
-
-function solvedIds() {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(storeKey) || "[]"));
-  } catch {
-    return new Set();
-  }
-}
-
-function markSolved(id) {
-  const ids = solvedIds();
-  ids.add(id);
-  localStorage.setItem(storeKey, JSON.stringify([...ids]));
-}
 
 function pieceMarkup(ch) {
   const type = ch.toLowerCase();
@@ -124,13 +113,13 @@ function renderLine() {
 
 function renderChrome() {
   const puzzle = state.puzzle;
-  const solved = solvedIds();
-  const open = state.list.filter((item) => !solved.has(item.id)).length;
-  $("count").textContent = state.list.length ? `${open} open of ${state.list.length}` : "No notes";
+  const open = state.list.filter((item) => item.open).length;
+  $("count").textContent = state.list.length ? `${open} due` : "No notes";
+  $("easy").disabled = state.review === "easy";
   if (!puzzle) {
     $("eyebrow").textContent = "";
-    $("title").textContent = "No notes yet";
-    $("status").textContent = "Point the container at the folder of puzzle notes.";
+    $("title").textContent = "Nothing due";
+    $("status").textContent = "Due and new notes show up here.";
     return;
   }
   const done = state.cursor >= puzzle.steps.length;
@@ -145,12 +134,11 @@ function renderChrome() {
 }
 
 function visibleNotes() {
-  const solved = solvedIds();
   const query = state.query.trim();
   return state.list.filter((item) => {
     if (query && !item.id.includes(query)) return false;
-    if (state.filter === "open") return !solved.has(item.id);
-    if (state.filter === "solved") return solved.has(item.id);
+    if (state.filter === "open") return item.open;
+    if (state.filter === "later") return !item.open;
     return true;
   });
 }
@@ -160,10 +148,9 @@ function renderList() {
   $("list").innerHTML = notes.length
     ? notes
         .map((item) => {
-          const solved = solvedIds().has(item.id);
           const active = state.puzzle?.id === item.id ? " active" : "";
-          const meta = [item.userMoves ? `${item.userMoves} moves` : "", item.added].filter(Boolean).join(" · ");
-          return `<button class="note${active}${solved ? " solved" : ""}" type="button" data-id="${item.id}"><span><strong>${item.id}</strong><small>${meta}</small></span></button>`;
+          const meta = item.due || "New";
+          return `<button class="note${active}" type="button" data-id="${item.id}"><span><strong>${item.id}</strong><small>${meta}</small></span></button>`;
         })
         .join("")
     : `<p class="empty">${state.list.length ? "Nothing in this filter." : "No puzzle notes in the folder."}</p>`;
@@ -203,18 +190,17 @@ async function advanceOpponents() {
     render();
   }
   state.busy = false;
-  if (state.puzzle && state.cursor >= state.puzzle.steps.length) {
-    markSolved(state.puzzle.id);
-    state.status = "Solved";
-    state.statusKind = "good";
-    render();
-  }
+  if (state.puzzle && state.cursor >= state.puzzle.steps.length) grade(state.missed ? "hard" : "good");
 }
 
 async function openPuzzle(id) {
   const response = await fetch(`/api/puzzles/${encodeURIComponent(id)}`);
   if (!response.ok) return;
   state.puzzle = await response.json();
+  state.base = state.puzzle.schedule ? { ...state.puzzle.schedule } : null;
+  state.review = null;
+  state.reviewTicket = 0;
+  state.missed = false;
   state.cursor = 0;
   state.selected = null;
   state.last = null;
@@ -231,12 +217,14 @@ function attempt(from, to, promotion = null) {
   const options = current.legal.filter((move) => move.from === from && move.to === to);
   if (!options.length) {
     state.selected = null;
+    state.missed = true;
     state.status = "Not that one";
     state.statusKind = "bad";
     $("board").classList.remove("shake");
     void $("board").offsetWidth;
     $("board").classList.add("shake");
     render();
+    grade("hard");
     return;
   }
   if (!promotion && options.length > 1) {
@@ -248,12 +236,14 @@ function attempt(from, to, promotion = null) {
   if (chosen.san !== current.san) {
     state.promo = null;
     state.selected = null;
+    state.missed = true;
     state.status = "Not that one";
     state.statusKind = "bad";
     $("board").classList.remove("shake");
     void $("board").offsetWidth;
     $("board").classList.add("shake");
     render();
+    grade("hard");
     return;
   }
   state.promo = null;
@@ -267,13 +257,45 @@ function attempt(from, to, promotion = null) {
 }
 
 function nextOpen() {
-  const solved = solvedIds();
   const current = state.puzzle?.id;
-  const open = state.list.filter((item) => !solved.has(item.id) && item.id !== current);
   const following = state.list.findIndex((item) => item.id === current);
-  const later = state.list.slice(following + 1).find((item) => !solved.has(item.id));
-  const pick = later || open[0] || state.list[following + 1] || state.list[0];
+  const later = state.list.slice(following + 1).find((item) => item.open);
+  const earlier = state.list.find((item) => item.open && item.id !== current);
+  const pick = later || earlier;
   if (pick) openPuzzle(pick.id);
+}
+
+const reviewName = { hard: "Hard", good: "Good", easy: "Easy" };
+
+async function grade(response) {
+  if (!state.puzzle || state.busy) return;
+  if (response !== "easy" && state.review) return;
+  if (response === "easy" && state.review === "easy") return;
+  const ticket = ++state.reviewTicket;
+  state.review = response;
+  const result = await fetch(`/api/puzzles/${encodeURIComponent(state.puzzle.id)}/review`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ response, schedule: state.base }),
+  });
+  if (ticket !== state.reviewTicket) return;
+  if (!result.ok) {
+    state.review = null;
+    state.status = "Could not save the review";
+    state.statusKind = "bad";
+    renderChrome();
+    return;
+  }
+  const body = await result.json();
+  state.puzzle.schedule = body.schedule;
+  const item = state.list.find((note) => note.id === state.puzzle.id);
+  if (item) {
+    item.due = body.schedule.due;
+    item.open = body.open;
+  }
+  state.status = `${reviewName[response]} · ${body.schedule.due}`;
+  state.statusKind = response === "hard" ? "bad" : "good";
+  render();
 }
 
 function bindBoard() {
@@ -353,6 +375,7 @@ async function boot() {
     const { from, to } = state.promo;
     attempt(from, to, piece);
   });
+  $("easy").addEventListener("click", () => grade("easy"));
   $("hint").addEventListener("click", () => {
     const current = step();
     if (!current) return;
@@ -375,8 +398,9 @@ async function boot() {
   const body = await response.json();
   state.list = body.puzzles;
   render();
-  const open = state.list.find((item) => !solvedIds().has(item.id)) || state.list[0];
+  const open = state.list.find((item) => item.open);
   if (open) await openPuzzle(open.id);
+  else render();
 }
 
 boot();

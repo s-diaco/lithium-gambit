@@ -9,4 +9,4 @@ services:
     environment:
       CARDS_DIR: /cards
     volumes:
-      - "${LITHIUM_CARDS_DIR}:/cards:ro"
+      - "${LITHIUM_CARDS_DIR}:/cards"
