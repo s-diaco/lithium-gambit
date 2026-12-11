@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test server/parse.test.js"
+    "test": "node --test server/parse.test.js server/schedule.test.js"
   },
   "dependencies": {
     "chess.js": "^1.4.0"
