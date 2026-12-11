@@ -1,0 +1,19 @@
+services:
+  lithium-gambit:
+    build:
+      context: ${LITHIUM_SRC:-/Users/diaco/python/repos/github.com/s-diaco/lithium-gambit}
+    image: lithium-gambit:local
+    container_name: lithium-gambit
+    restart: always
+    environment:
+      CARDS_DIR: /cards
+      PORT: "8080"
+    volumes:
+      - "${LITHIUM_CARDS_DIR}:/cards:ro"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.lithium.entrypoints=https"
+      - "traefik.http.routers.lithium.rule=Host(`${LITHIUM_HOST:-lithium.opencloud.test}`)"
+      - "traefik.http.services.lithium.loadbalancer.server.port=8080"
+      - "traefik.http.routers.lithium.service=lithium"
+      - "traefik.http.routers.lithium.${TRAEFIK_SERVICES_TLS_CONFIG}"

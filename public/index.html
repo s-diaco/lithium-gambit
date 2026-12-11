@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lithium</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/app.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <a class="brand" href="/">
+          <span class="mark" aria-hidden="true">Li</span>
+          <span class="word">Lithium</span>
+          <span class="sub">Gambit</span>
+        </a>
+        <div class="top-actions">
+          <p id="count" class="count">Loading notes</p>
+          <button id="theme" class="ghost" type="button" aria-label="Switch color theme">Theme</button>
+        </div>
+      </header>
+      <main class="workspace">
+        <section class="stage" aria-label="Board">
+          <div class="board-frame">
+            <div id="board" class="board" role="grid" aria-label="Board"></div>
+            <div id="promo" class="promo" hidden></div>
+          </div>
+          <div class="stage-copy">
+            <div>
+              <p id="eyebrow" class="eyebrow"></p>
+              <h1 id="title">Lithium</h1>
+            </div>
+            <p id="status" class="status" role="status"></p>
+          </div>
+          <ol id="line" class="line" aria-label="Moves played"></ol>
+          <div class="actions">
+            <button id="hint" class="ghost" type="button">Hint</button>
+            <button id="retry" class="ghost" type="button">Retry</button>
+            <button id="next" class="primary" type="button">Next</button>
+          </div>
+        </section>
+        <aside class="library" aria-label="Notes">
+          <label class="search">
+            <span class="sr">Find a note</span>
+            <input id="query" type="search" placeholder="Find a number" autocomplete="off" />
+          </label>
+          <div class="filters" role="group" aria-label="Filter notes">
+            <button type="button" data-filter="open" aria-pressed="true">Open</button>
+            <button type="button" data-filter="solved" aria-pressed="false">Solved</button>
+            <button type="button" data-filter="all" aria-pressed="false">All</button>
+          </div>
+          <div id="list" class="list"></div>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
