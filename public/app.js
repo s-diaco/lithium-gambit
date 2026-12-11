@@ -1,11 +1,4 @@
-const PATHS = {
-  p: '<path d="M20 7.5a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 0 1 0-8.4zM13.2 32.2h13.6l-1.6-7.4a7.4 7.4 0 0 0-10.4 0z"/><rect x="11" y="32.4" width="18" height="3.2" rx="1"/>',
-  r: '<path d="M11 13h4.2v3.4h3.2V13H22v3.4h3.2V13H29v16.6H11z"/><rect x="10" y="31.2" width="20" height="3.4" rx="1"/>',
-  n: '<path d="M30 32.2 27.2 26l2.2.6c5.6-3.6 6.4-11.2 1.6-15.2-1.6 2.6-3.6 3.2-5.6 2.2.8-3.2-1.2-6.2-4.2-7-1.2 3.2-4.2 5.4-6.6 8.2-2.2 2.6-3.2 5.6-2 8.6l-2.8 3.2 4.2-.4 2.4 5.4z"/><rect x="11" y="32.4" width="18" height="3.2" rx="1"/>',
-  b: '<circle cx="20" cy="8.2" r="2.3"/><path d="M16.2 13.2a5.2 5.2 0 0 1 7.6 0l3.4 13.2H12.8z"/><path d="M12 28.2h16l1.6 4.2H10.4z"/>',
-  q: '<path d="M9.5 16.5 12.8 9l3.4 5.6L20 6.5l3.8 8.1L27.2 9l3.3 7.5-2.2 12.2H11.7z"/><rect x="10.2" y="30.2" width="19.6" height="3.2" rx="1"/><rect x="11.4" y="33.6" width="17.2" height="2.4" rx="1"/>',
-  k: '<path d="M18.2 5.2h3.6V8h3.2v3.6h-3.2v3.2h-3.6v-3.2H15V8h3.2z"/><path d="M13.2 17.2h13.6l2.2 11.2H11z"/><rect x="10.4" y="29.6" width="19.2" height="3" rx="1"/><rect x="11.2" y="33" width="17.6" height="2.6" rx="1"/>',
-};
+const GLYPH = { k: "♔♚", q: "♕♛", r: "♖♜", b: "♗♝", n: "♘♞", p: "♙♟" };
 
 const $ = (id) => document.getElementById(id);
 const themeKey = "lithium-gambit-theme";
@@ -32,8 +25,7 @@ const state = {
 function pieceMarkup(ch) {
   const type = ch.toLowerCase();
   const color = ch === type ? "b" : "w";
-  const stroke = color === "w" ? ' stroke="#9aa3c4" stroke-width="1.2"' : "";
-  return `<svg class="piece ${color}" viewBox="0 0 40 40" fill="currentColor"${stroke} aria-hidden="true">${PATHS[type]}</svg>`;
+  return `<span class="piece ${color}" aria-hidden="true">${GLYPH[type][color === "w" ? 0 : 1]}</span>`;
 }
 
 function fenPieces(fen) {
