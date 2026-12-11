@@ -21,3 +21,7 @@ The first move in the line is played automatically as the opponent's move. You p
 - `LITHIUM_CARDS_DIR` — host directory of the notes. Reviews are written back into each note's `<!--SR:...-->` line.
 
 Append `:lithium/lithium.yml` to `COMPOSE_FILE` and recreate the stack. Point DNS for `LITHIUM_HOST` at the server before expecting a certificate.
+
+## Credits
+
+Chess pieces in `public/pieces/cburnett/` are the "cburnett" set by [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett), taken from [lichess](https://github.com/lichess-org/lila/tree/master/public/piece/cburnett), licensed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) (also available under GPLv2+).

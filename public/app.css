@@ -175,17 +175,9 @@ h1, p, ol { margin: 0; }
 .piece {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  margin: auto;
   pointer-events: none;
-  font-family: "Arial Unicode MS", "Arial Unicode", sans-serif;
-  font-size: 80cqi;
-  line-height: 1;
+  background: center / 90% no-repeat;
 }
-.piece.w { color: #fbfcff; }
-.piece.b { color: #1a2140; }
-:root[data-theme="dark"] .piece.b { color: #101626; }
 .drag-piece {
   position: fixed;
   width: 64px;
