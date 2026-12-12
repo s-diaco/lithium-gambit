@@ -6,10 +6,10 @@ services:
     container_name: lithium-gambit
     restart: always
     environment:
-      CARDS_DIR: /cards
+      WEBDAV_URL: ${LITHIUM_WEBDAV_URL}
+      WEBDAV_USER: ${LITHIUM_WEBDAV_USER}
+      WEBDAV_TOKEN: ${LITHIUM_WEBDAV_TOKEN}
       PORT: "8080"
-    volumes:
-      - "${LITHIUM_CARDS_DIR}:/cards"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.lithium.entrypoints=https"

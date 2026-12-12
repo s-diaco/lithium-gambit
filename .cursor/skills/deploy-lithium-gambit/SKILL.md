@@ -17,13 +17,15 @@ Deploy the `main` branch from https://github.com/s-diaco/lithium-gambit. Do not 
 - Stack: `/root/selfhost_stack` (compose project name `selfhost`)
 - Overlay already on `COMPOSE_FILE`: `../lithium-gambit/deploy/selfhost.yml`
 - Public URL: `https://gambit.faryad.top`
-- Cards mount is writable. Reviews write `<!--SR:...-->` into the notes. Do not switch the mount back to read-only.
+- Cards are read and written via OpenCloud WebDAV (`PUT` updates `<!--SR:...-->` so OpenCloud recalculates checksums and syncs desktop clients cleanly). Do not mount OpenCloud's PosixFS data directory directly.
 
 Required keys in `/root/selfhost_stack/.env` (leave them as they are):
 
 - `LITHIUM_HOST=gambit.faryad.top`
 - `LITHIUM_SRC=/root/lithium-gambit`
-- `LITHIUM_CARDS_DIR` points at the OpenCloud flashcards directory inside the `selfhost_opencloud-data` volume (`.../Obsidian Vault/Chess/flashcards`)
+- `LITHIUM_WEBDAV_URL` — OpenCloud WebDAV URL for `Obsidian Vault/Chess/flashcards`
+- `LITHIUM_WEBDAV_USER` — OpenCloud username
+- `LITHIUM_WEBDAV_TOKEN` — OpenCloud App Token
 
 ## Steps
 
@@ -43,7 +45,7 @@ If `/root/lithium-gambit` does not exist:
 git clone --branch main https://github.com/s-diaco/lithium-gambit.git /root/lithium-gambit
 ```
 
-Then confirm `COMPOSE_FILE` in the stack `.env` contains `../lithium-gambit/deploy/selfhost.yml` once, and the three `LITHIUM_*` keys above are set. Do not echo the rest of the file.
+Then confirm `COMPOSE_FILE` in the stack `.env` contains `../lithium-gambit/deploy/selfhost.yml` once, and the `LITHIUM_*` keys above are set. Do not echo the rest of the file.
 
 2. Rebuild only this service, from the stack directory:
 
@@ -56,8 +58,8 @@ docker compose up -d --build --no-deps lithium-gambit
 
 ```bash
 docker logs lithium-gambit --tail 20
-docker inspect lithium-gambit --format '{{.State.Status}} {{range .Mounts}}{{.Destination}} rw={{.RW}} {{end}}'
+docker inspect lithium-gambit --format '{{.State.Status}}'
 curl -fsS https://gambit.faryad.top/api/health
 ```
 
-Expect status `running`, `/cards` with `rw=true`, and `{"ok":true,"puzzles":N}` with N greater than 0. Open `https://gambit.faryad.top` and confirm the page title is Lithium.
+Expect status `running`, startup log `Lithium listening on 8080 (webdav)`, and `{"ok":true,"puzzles":N}` with N greater than 0. Open `https://gambit.faryad.top` and confirm the page title is Lithium.
