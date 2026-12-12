@@ -8,5 +8,8 @@ services:
       - "${LITHIUM_PORT:-8080}:8080"
     environment:
       CARDS_DIR: /cards
+      WEBDAV_URL: "${LITHIUM_WEBDAV_URL:-}"
+      WEBDAV_USER: "${LITHIUM_WEBDAV_USER:-}"
+      WEBDAV_TOKEN: "${LITHIUM_WEBDAV_TOKEN:-}"
     volumes:
       - "${LITHIUM_CARDS_DIR}:/cards"

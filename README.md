@@ -18,7 +18,9 @@ The first move in the line is played automatically as the opponent's move. You p
 
 - `LITHIUM_HOST` — public name, default `lithium.opencloud.test`
 - `LITHIUM_SRC` — `/Users/diaco/python/repos/github.com/s-diaco/lithium-gambit`
-- `LITHIUM_CARDS_DIR` — host directory of the notes. Reviews are written back into each note's `<!--SR:...-->` line.
+- `LITHIUM_WEBDAV_URL` — OpenCloud WebDAV URL of the flashcards folder (e.g. `https://cloud.example.com/dav/spaces/<space-id>/Obsidian%20Vault/Chess/flashcards`). Reviews are written back into each note's `<!--SR:...-->` line via WebDAV `PUT` so OpenCloud updates checksums and syncs clients cleanly.
+- `LITHIUM_WEBDAV_USER` — OpenCloud username
+- `LITHIUM_WEBDAV_TOKEN` — OpenCloud App Token (created in OpenCloud Account Settings → App Tokens)
 
 Append `:lithium/lithium.yml` to `COMPOSE_FILE` and recreate the stack. Point DNS for `LITHIUM_HOST` at the server before expecting a certificate.
 
