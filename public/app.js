@@ -1,5 +1,8 @@
 const $ = (id) => document.getElementById(id);
 const themeKey = "lithium-gambit-theme";
+const icon = (name) => `<svg class="i" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const escapeHtml = (text) =>
+  String(text).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 
 const state = {
   list: [],
@@ -106,17 +109,20 @@ function renderChrome() {
   $("count").textContent = state.list.length ? `${open} due` : "No notes";
   $("easy").disabled = state.review === "easy";
   if (!puzzle) {
-    $("eyebrow").textContent = "";
+    $("eyebrow").innerHTML = "";
     $("title").textContent = "Nothing due";
     $("status").textContent = "Due and new notes show up here.";
     return;
   }
   const done = state.cursor >= puzzle.steps.length;
-  $("eyebrow").textContent = puzzle.userColor === "w" ? "White to play" : "Black to play";
+  $("eyebrow").innerHTML = `<span class="side ${puzzle.userColor}"></span>${puzzle.userColor === "w" ? "White to play" : "Black to play"}`;
   $("title").textContent = puzzle.id;
   const status = $("status");
-  status.className = `status ${state.statusKind}`;
-  status.textContent = done ? "Solved" : state.status;
+  const text = done ? "Solved" : state.status;
+  const kind = state.statusKind;
+  status.className = `status ${kind}`;
+  const mark = done ? icon("check") : kind === "good" ? icon("check") : kind === "bad" ? icon("x") : text ? icon("lightbulb") : "";
+  status.innerHTML = text ? `${mark}<span>${escapeHtml(text)}</span>` : "";
   $("hint").disabled = done;
   $("retry").disabled = state.cursor === 0;
 }
@@ -137,11 +143,13 @@ function renderList() {
     ? notes
         .map((item) => {
           const active = state.puzzle?.id === item.id ? " active" : "";
-          const meta = item.due || "New";
-          return `<button class="note${active}" type="button" data-id="${item.id}"><span><strong>${item.id}</strong><small>${meta}</small></span></button>`;
+          const kind = !item.due ? "new" : item.open ? "due" : "later";
+          const badge = { new: icon("sparkle"), due: icon("inbox"), later: icon("clock") }[kind];
+          const meta = item.due ? (item.open ? `Due · ${item.due}` : item.due) : "New";
+          return `<button class="note${active}" type="button" data-id="${escapeHtml(item.id)}"><span class="badge ${kind}">${badge}</span><span class="text"><strong>${escapeHtml(item.id)}</strong><small>${escapeHtml(meta)}</small></span>${icon("chevron-right").replace('class="i"', 'class="i chev"')}</button>`;
         })
         .join("")
-    : `<p class="empty">${state.list.length ? "Nothing in this filter." : "No puzzle notes in the folder."}</p>`;
+    : `<p class="empty">${icon("inbox")}${state.list.length ? "Nothing in this filter." : "No puzzle notes in the folder."}</p>`;
 }
 
 function render() {
@@ -329,7 +337,9 @@ function bindBoard() {
 function applyTheme(theme) {
   if (theme) document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
-  $("theme").textContent = document.documentElement.dataset.theme === "dark" ? "Light" : "Dark";
+  const dark = document.documentElement.dataset.theme === "dark";
+  $("theme").innerHTML = icon(dark ? "sun" : "moon");
+  $("theme").title = dark ? "Light theme" : "Dark theme";
 }
 
 async function boot() {
