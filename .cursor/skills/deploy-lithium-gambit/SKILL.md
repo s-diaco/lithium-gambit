@@ -62,4 +62,4 @@ docker inspect lithium-gambit --format '{{.State.Status}}'
 curl -fsS https://gambit.faryad.top/api/health
 ```
 
-Expect status `running`, startup log `Lithium listening on 8080 (webdav)`, and `{"ok":true,"puzzles":N}` with N greater than 0. Open `https://gambit.faryad.top` and confirm the page title is Lithium.
+Expect status `running`, startup log `Lithium listening on 8080 (webdav)`, and `{"ok":true,"puzzles":N}` with N greater than 0. Open `https://gambit.faryad.top` and confirm the page title is Gambit.
