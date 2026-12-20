@@ -1,4 +1,4 @@
-# Lithium Gambit
+# Gambit
 
 Play puzzle notes in the browser. Each note is a markdown file named `chess puzzle <id>.md` with a `[FEN "..."]` header and a move line. Notes whose move line is only `*` are skipped.
 
