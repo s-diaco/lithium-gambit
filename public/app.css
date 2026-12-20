@@ -488,6 +488,66 @@ h1 { font-size: 32px; letter-spacing: -0.04em; line-height: 1.15; margin-top: 4p
 }
 .promo button:hover { background: var(--accent-soft); }
 
+/* Desktop: fill the window, no page scroll */
+@media (min-width: 1024px) and (min-height: 560px) {
+  .app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .top { max-width: 2000px; width: 100%; padding: 14px 32px 0; }
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 2000px;
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 22vw, 380px);
+    gap: 32px;
+    padding: 16px 32px 24px;
+    align-items: stretch;
+  }
+  .stage {
+    display: grid;
+    grid-template-columns: auto minmax(260px, 1fr);
+    gap: 32px;
+    min-height: 0;
+  }
+  .board-frame {
+    width: min(calc(100dvh - 100px), calc(min(100vw, 2000px) - clamp(300px, 22vw, 380px) - 390px));
+    align-self: start;
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-top: 4px;
+  }
+  .stage-copy { flex-direction: column; align-items: flex-start; margin-top: 0; }
+  .status { text-align: left; }
+  h1 { font-size: 40px; }
+  .line { overflow: auto; align-content: flex-start; flex: 0 1 auto; min-height: 0; margin-top: 16px; }
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: auto;
+    padding-top: 16px;
+  }
+  .actions #next { grid-column: 1 / -1; margin-left: 0; height: 46px; font-size: 15px; }
+  .library { position: static; max-height: none; min-height: 0; }
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) and (min-height: 560px) {
+  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 16px; }
+  .board-frame { width: min(calc(100dvh - 300px), calc(100vw - 396px)); }
+  .stage-copy { flex-direction: row; align-items: end; justify-content: space-between; }
+  .status { text-align: right; }
+  h1 { font-size: 30px; }
+  .line { margin-top: 10px; }
+  .actions { display: flex; margin-top: 12px; }
+  .actions #next { grid-column: auto; margin-left: auto; height: 40px; }
+}
+
 @media (max-width: 900px) {
   .top, .workspace { padding-left: 16px; padding-right: 16px; }
   .workspace { grid-template-columns: 1fr; }
