@@ -5,6 +5,7 @@ const escapeHtml = (text) =>
   String(text).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
 
 const state = {
+  loaded: false,
   list: [],
   filter: "open",
   query: "",
@@ -70,11 +71,54 @@ function squares() {
   return cells;
 }
 
+function soonestLater() {
+  return state.list
+    .filter((item) => !item.open && item.due)
+    .sort((a, b) => a.due.localeCompare(b.due))[0] || null;
+}
+
+function renderIdle() {
+  const idle = $("idle");
+  if (state.puzzle) {
+    idle.hidden = true;
+    idle.innerHTML = "";
+    return;
+  }
+  let mark = "inbox";
+  let title = "Pick a puzzle";
+  let text = "Choose a note from the list to start.";
+  let action = "";
+  if (!state.loaded) {
+    mark = "clock";
+    title = "Loading puzzles";
+    text = "Fetching your notes.";
+  } else if (!state.list.length) {
+    title = "No puzzle notes";
+    text = "Add notes named \u201cchess puzzle &lt;id&gt;.md\u201d to the folder.";
+  } else if (!state.list.some((item) => item.open)) {
+    const later = soonestLater();
+    mark = "check";
+    title = "All caught up";
+    text = later ? `Next review on ${escapeHtml(later.due)}.` : "Nothing is due right now.";
+    if (later) {
+      action = `<button class="btn btn-primary" type="button" data-practice="${escapeHtml(later.id)}">${icon("zap")}<span class="label">Practice one anyway</span></button>`;
+    }
+  }
+  idle.hidden = false;
+  idle.innerHTML = `<div class="idle-card"><span class="idle-mark">${icon(mark)}</span><strong>${title}</strong><p>${text}</p>${action}</div>`;
+}
+
 function renderBoard() {
   const board = $("board");
   const fen = displayFen();
+  board.classList.toggle("idle-board", !fen);
   if (!fen) {
-    board.innerHTML = "";
+    board.innerHTML = squares()
+      .map((square) => {
+        const dark = (square.charCodeAt(0) - 97 + Number(square[1])) % 2 === 0;
+        return `<span class="sq ${dark ? "dark" : "light-sq"}" aria-hidden="true"></span>`;
+      })
+      .join("");
     return;
   }
   const pieces = fenPieces(fen);
@@ -120,6 +164,7 @@ function renderChrome() {
   analyze.hidden = !url;
   if (url) analyze.href = url;
   else analyze.removeAttribute("href");
+  for (const id of ["hint", "retry", "easy", "next"]) $(id).hidden = !puzzle;
   if (!puzzle) {
     $("eyebrow").innerHTML = "";
     $("title").textContent = "Nothing due";
@@ -166,6 +211,7 @@ function renderList() {
 
 function render() {
   renderBoard();
+  renderIdle();
   renderLine();
   renderChrome();
   renderList();
@@ -385,6 +431,10 @@ async function boot() {
     const { from, to } = state.promo;
     attempt(from, to, piece);
   });
+  $("idle").addEventListener("click", (event) => {
+    const id = event.target.closest("[data-practice]")?.dataset.practice;
+    if (id) openPuzzle(id);
+  });
   $("easy").addEventListener("click", () => grade("easy"));
   $("hint").addEventListener("click", () => {
     const current = step();
@@ -411,6 +461,7 @@ async function boot() {
   const response = await fetch("/api/puzzles");
   const body = await response.json();
   state.list = body.puzzles;
+  state.loaded = true;
   render();
   const open = state.list.find((item) => item.open);
   if (open) await openPuzzle(open.id);

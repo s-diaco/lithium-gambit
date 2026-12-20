@@ -462,6 +462,44 @@ h1 { font-size: 32px; letter-spacing: -0.04em; line-height: 1.15; margin-top: 4p
 }
 .empty .i { width: 28px; height: 28px; stroke-width: 1.5; }
 
+/* Placeholder when no puzzle is open */
+.board.idle-board .sq { opacity: 0.35; }
+.idle {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 4;
+}
+.idle[hidden] { display: none; }
+.idle-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+  padding: 24px 28px;
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+}
+.idle-card strong { font-size: 18px; letter-spacing: -0.01em; }
+.idle-card p { margin: 0; color: var(--muted); font-size: 14px; }
+.idle-card .btn { margin-top: 8px; }
+.idle-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+}
+.idle-mark .i { width: 22px; height: 22px; }
+
 /* Promotion picker */
 .promo {
   position: absolute;
