@@ -98,6 +98,8 @@ h1, p, ol { margin: 0; }
   letter-spacing: -0.01em;
   transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.1s, box-shadow 0.15s;
 }
+a.btn { color: inherit; text-decoration: none; }
+.btn[hidden] { display: none; }
 .btn:not(:disabled):active { transform: translateY(1px); }
 .btn:focus-visible,
 .filters button:focus-visible,
@@ -529,7 +531,7 @@ h1 { font-size: 32px; letter-spacing: -0.04em; line-height: 1.15; margin-top: 4p
   .line { overflow: auto; align-content: flex-start; flex: 0 1 auto; min-height: 0; margin-top: 16px; }
   .actions {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     margin-top: auto;
     padding-top: 16px;
   }

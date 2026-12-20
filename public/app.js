@@ -54,6 +54,13 @@ function displayFen() {
   return puzzle.steps[cursor].fenBefore;
 }
 
+function lichessUrl() {
+  const fen = displayFen();
+  if (!fen) return null;
+  const color = state.puzzle.userColor === "w" ? "white" : "black";
+  return `https://lichess.org/analysis/standard/${fen.replaceAll(" ", "_")}?color=${color}`;
+}
+
 function squares() {
   const black = state.puzzle?.userColor === "b";
   const files = black ? "hgfedcba" : "abcdefgh";
@@ -108,6 +115,11 @@ function renderChrome() {
   const open = state.list.filter((item) => item.open).length;
   $("count").textContent = state.list.length ? `${open} due` : "No notes";
   $("easy").disabled = state.review === "easy";
+  const analyze = $("analyze");
+  const url = lichessUrl();
+  analyze.hidden = !url;
+  if (url) analyze.href = url;
+  else analyze.removeAttribute("href");
   if (!puzzle) {
     $("eyebrow").innerHTML = "";
     $("title").textContent = "Nothing due";
@@ -390,6 +402,10 @@ async function boot() {
     if (event.key === "ArrowRight") nextOpen();
     if (event.key === "h") $("hint").click();
     if (event.key === "r") $("retry").click();
+    if (event.key === "a") {
+      const url = lichessUrl();
+      if (url) window.open(url, "_blank", "noopener");
+    }
   });
   bindBoard();
   const response = await fetch("/api/puzzles");
