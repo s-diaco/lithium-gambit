@@ -55,8 +55,10 @@ function displayFen() {
   return puzzle.steps[cursor].fenBefore;
 }
 
+// Analyze always opens the puzzle's starting position: the position right
+// after the opponent's opening move, where the user's first move is due.
 function lichessUrl() {
-  const fen = displayFen();
+  const fen = state.puzzle?.steps[0]?.fenAfter;
   if (!fen) return null;
   const color = state.puzzle.userColor === "w" ? "white" : "black";
   return `https://lichess.org/analysis/standard/${fen.replaceAll(" ", "_")}?color=${color}`;
